@@ -2,54 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TouchableWithoutFeedback, Modal, TextInput, Switch, ActivityIndicator, Linking } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons as I } from '@expo/vector-icons';
-import Pdf from 'react-native-pdf';
-import { useApp, TOP, RT } from './theme';
+import { useApp, TOP, RT, useKeyboard } from './theme';
+import PdfViewer from './PdfViewer';
 import { getChapters, getChapter } from './api';
 import { RateModal } from './components';
 
-function PdfView({ book, id }) {
-  const { C, t, s, up, back, track } = useApp();
-  const [err, setErr] = useState(false);
-  const [rate, setRate] = useState(false);
-  const url = (book.pdf_url || '').trim().replace(/ /g, '%20');
-  const saved = s.pos[id] && s.pos[id].pg ? s.pos[id].pg : 1;
-
-  useEffect(() => {
-    const i = setInterval(() => track(15), 15000);
-    return () => clearInterval(i);
-  }, []);
-
-  const onPage = (page, total) => {
-    up((q) => ({ pos: { ...q.pos, [id]: { pg: page } }, prog: { ...q.prog, [id]: total ? page / total : 0 }, last: id }));
-    if (total > 1 && page === total && !s.done.includes(id)) {
-      up((q) => ({ done: [...q.done, id] }));
-      if (!s.rate[id]) setRate(true);
-    }
-  };
-
-  return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <View style={{ paddingTop: TOP, paddingBottom: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: C.card }}>
-        <TouchableOpacity onPress={back} style={{ padding: 8 }}><I name="chevron-back" size={24} color={C.text} /></TouchableOpacity>
-        <Text numberOfLines={1} style={{ flex: 1, color: C.text, fontWeight: '800', fontSize: 16 }}>{book.title}</Text>
-        <TouchableOpacity onPress={() => Linking.openURL(url)} style={{ padding: 8 }}><I name="open-outline" size={22} color={C.text} /></TouchableOpacity>
-      </View>
-      {url ? <Pdf source={{ uri: url, cache: true }} page={saved} onPageChanged={onPage} onError={() => setErr(true)} style={{ flex: 1, backgroundColor: '#EDE6D8' }} /> : <Text style={{ color: C.sub, textAlign: 'center', marginTop: 60 }}>{t.noText}</Text>}
-      {err ? (
-        <View style={{ position: 'absolute', top: 140, left: 24, right: 24, backgroundColor: C.card, borderRadius: 20, padding: 20, alignItems: 'center' }}>
-          <Text style={{ color: C.text, textAlign: 'center' }}>{t.pdfErr}</Text>
-          <TouchableOpacity onPress={() => Linking.openURL(url)} style={{ marginTop: 14, backgroundColor: C.main, borderRadius: 14, paddingHorizontal: 20, paddingVertical: 12 }}>
-            <Text style={{ color: '#fff', fontWeight: '800' }}>{t.openWeb}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-      <RateModal b={book} visible={rate} onClose={() => setRate(false)} />
-    </View>
-  );
-}
-
 export default function Reader({ id }) {
-  const { C, t, s, up, back, books, track, toast } = useApp();
+  const { C, t, s, up, back, allBooks: books, track, toast } = useApp();
+  const kb = useKeyboard();
   const book = books.find((b) => b.id === id) || { id, title: '' };
   const R = s.reader;
   const th = RT[R.theme] || RT.cream;
@@ -100,7 +60,7 @@ export default function Reader({ id }) {
     return () => { on = false; };
   }, [chs, ci]);
 
-  if (chs && chs.length === 0) return <PdfView book={book} id={id} />;
+  if (chs && chs.length === 0) return <PdfViewer book={book} id={id} />;
 
   const onEnd = () => {
     save();
@@ -201,7 +161,7 @@ export default function Reader({ id }) {
 
       <Modal visible={panel === 'toc'} transparent animationType="slide" onRequestClose={() => setPanel(null)}>
         <TouchableWithoutFeedback onPress={() => setPanel(null)}><View style={{ flex: 1, backgroundColor: '#0008' }} /></TouchableWithoutFeedback>
-        <View style={sheet}>
+        <View style={[sheet, { marginBottom: kb }]}>
           <View style={{ flexDirection: 'row', backgroundColor: C.bg, borderRadius: 16, padding: 4, marginBottom: 12 }}>
             {[['ch', t.toc], ['mk', t.marks]].map(([k, l]) => (
               <TouchableOpacity key={k} onPress={() => setTab(k)} style={{ flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center', backgroundColor: tab === k ? C.main : 'transparent' }}>

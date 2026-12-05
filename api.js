@@ -27,3 +27,4 @@ export const postReview = (r) => call('/rest/v1/reviews?on_conflict=book_id,user
 export const signUp = (email, password, name) => call('/auth/v1/signup', { method: 'POST', body: { email, password, data: { name } } });
 export const signIn = (email, password) => call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
 export const refresh = (rt) => call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: rt } });
+export const updateUser = (data) => call('/auth/v1/user', { method: 'PUT', body: { data } });

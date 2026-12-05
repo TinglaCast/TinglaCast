@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StatusBar as SB } from 'react-native';
+import { Platform, StatusBar as SB, Keyboard } from 'react-native';
 
 export const Ctx = React.createContext(null);
 export const useApp = () => React.useContext(Ctx);
@@ -19,4 +19,14 @@ export const sh = (e = 6) => ({ shadowColor: '#000', shadowOpacity: 0.16, shadow
 export const day = (off = 0) => {
   const d = new Date(Date.now() - off * 864e5);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+
+export const useKeyboard = () => {
+  const [h, setH] = React.useState(0);
+  React.useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', (e) => setH(e.endCoordinates.height));
+    const b = Keyboard.addListener('keyboardDidHide', () => setH(0));
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  return h;
 };

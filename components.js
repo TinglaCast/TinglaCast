@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, TextInput, Modal, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons as I } from '@expo/vector-icons';
-import { useApp, G, gi, sh, TOP } from './theme';
+import { useApp, G, gi, sh, TOP, useKeyboard } from './theme';
+import { Press } from './anim';
 
 export const Cover = ({ b, w, h, r = 14 }) =>
   b.cover_url ? (
@@ -54,9 +55,9 @@ export const Btn = ({ label, onPress, icon, kind = 'main', style, disabled, busy
     </View>
   );
   return (
-    <TouchableOpacity onPress={onPress} disabled={disabled || busy} activeOpacity={0.85} style={[{ borderRadius: 18, overflow: 'hidden', opacity: disabled ? 0.5 : 1 }, !solid && { borderWidth: 1.5, borderColor: C.main }, style]}>
+    <Press onPress={onPress} disabled={disabled || busy} style={[{ borderRadius: 18, overflow: 'hidden', opacity: disabled ? 0.5 : 1 }, !solid && { borderWidth: 1.5, borderColor: C.main }, style]}>
       {solid ? <LinearGradient colors={['#2A8A70', '#1F6F5C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>{inner}</LinearGradient> : inner}
-    </TouchableOpacity>
+    </Press>
   );
 };
 
@@ -96,7 +97,7 @@ export const BookCard = ({ b, w = 122 }) => {
   const { C, stats, go } = useApp();
   const st = stats[b.id];
   return (
-    <TouchableOpacity onPress={() => go({ k: 'book', id: b.id })} activeOpacity={0.85} style={{ width: w, marginRight: 14 }}>
+    <Press onPress={() => go({ k: 'book', id: b.id })} scale={0.95} style={{ width: w, marginRight: 14 }}>
       <View>
         <Cover b={b} w={w} h={Math.round(w * 1.45)} />
         {st ? (
@@ -108,7 +109,7 @@ export const BookCard = ({ b, w = 122 }) => {
       </View>
       <Text numberOfLines={2} style={{ color: C.text, fontWeight: '800', marginTop: 10, fontSize: 14 }}>{b.title}</Text>
       <Text numberOfLines={1} style={{ color: C.sub, fontSize: 12, marginTop: 2 }}>{b.author}</Text>
-    </TouchableOpacity>
+    </Press>
   );
 };
 
@@ -117,6 +118,7 @@ export const RateModal = ({ b, visible, onClose }) => {
   const [r, setR] = useState(s.rate[b.id] || 5);
   const [tx, setTx] = useState('');
   const [busy, setBusy] = useState(false);
+  const kb = useKeyboard();
   const send = async () => {
     setBusy(true);
     const res = await submitReview(b.id, r, tx.trim());
@@ -127,7 +129,7 @@ export const RateModal = ({ b, visible, onClose }) => {
   };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: '#000A', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <View style={{ flex: 1, backgroundColor: '#000A', alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: 24 + kb }}>
         <View style={[{ width: '100%', backgroundColor: C.card, borderRadius: 26, padding: 24, alignItems: 'center' }, sh(10)]}>
           <Text style={{ fontSize: 22, fontWeight: '800', color: C.text, textAlign: 'center' }}>{t.done} 🎉</Text>
           <Text style={{ color: C.sub, marginTop: 6, marginBottom: 14 }}>{t.rateQ}</Text>

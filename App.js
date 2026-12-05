@@ -15,9 +15,11 @@ import Profile from './Profile';
 import BookDetail from './BookDetail';
 import Reader from './Reader';
 import Auth from './Auth';
+import Info from './Info';
+import { Splash, FadeUp, Slide } from './anim';
 import { About, Legal } from './About';
 
-const DEF = { lang: 'uz', pref: 'auto', ob: false, interests: [], fav: [], pos: {}, prog: {}, done: [], rate: {}, marks: [], secs: {}, streak: { count: 0, last: '' }, goal: 15, reader: { size: 19, theme: 'cream', dim: 0 }, last: null, session: null };
+const DEF = { lang: 'uz', pref: 'auto', ob: false, interests: [], fav: [], pos: {}, prog: {}, done: [], rate: {}, marks: [], secs: {}, streak: { count: 0, last: '' }, goal: 15, reader: { size: 19, theme: 'cream', dim: 0 }, last: null, session: null, bookLang: 'all', pname: '' };
 const TABS = [['home', 'home', 'home-outline', 'tHome'], ['lib', 'library', 'library-outline', 'tLib'], ['search', 'search', 'search-outline', 'tSearch'], ['stats', 'stats-chart', 'stats-chart-outline', 'tStats'], ['me', 'person', 'person-outline', 'tMe']];
 const pack = (r) => ({ access_token: r.access_token, refresh_token: r.refresh_token, expires_at: r.expires_at || Math.floor(Date.now() / 1000) + (r.expires_in || 3600), user: r.user });
 
@@ -32,6 +34,7 @@ export default function App() {
   const [ld, setLd] = useState(true);
   const [err, setErr] = useState(false);
   const [msg, setMsg] = useState('');
+  const [splash, setSplash] = useState(true);
 
   const up = useCallback((p) => setS((q) => ({ ...q, ...(typeof p === 'function' ? p(q) : p) })), []);
   const go = useCallback((e) => setStack((p) => [...p, e]), []);
@@ -106,9 +109,10 @@ export default function App() {
     } catch (e) { return 'err'; }
   };
 
-  const ctx = { C, dark, t, s, up, go, back, tab, setTab, books, stats, ld, err, load, track, submitReview, toast };
+  const vis = s.bookLang === 'all' ? books : books.filter((b) => !b.language || b.language === s.bookLang);
+  const ctx = { C, dark, t, s, up, go, back, tab, setTab, books: vis, allBooks: books, stats, ld, err, load, track, submitReview, toast };
   const top = stack[stack.length - 1];
-  const screens = { book: BookDetail, read: Reader, auth: Auth, about: About, legal: Legal };
+  const screens = { book: BookDetail, read: Reader, auth: Auth, about: About, legal: Legal, info: Info };
   const Top = top ? screens[top.k] : null;
   const Tab = { home: Home, lib: Library, search: Search, stats: Stats, me: Profile }[tab];
 
@@ -118,9 +122,9 @@ export default function App() {
     <Ctx.Provider value={ctx}>
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar style={dark ? 'light' : 'dark'} />
-        {!s.ob ? <Onboarding /> : (
+        {splash ? <Splash tag={t.tag} onDone={() => setSplash(false)} /> : !s.ob ? <Onboarding /> : (
           <>
-            <View style={{ flex: 1 }}><Tab /></View>
+            <View style={{ flex: 1 }}><FadeUp key={tab} dy={14} dur={300} style={{ flex: 1 }}><Tab /></FadeUp></View>
             <View style={[{ flexDirection: 'row', backgroundColor: C.card, paddingTop: 8, paddingBottom: 12, paddingHorizontal: 6, borderTopLeftRadius: 24, borderTopRightRadius: 24 }, sh(14)]}>
               {TABS.map(([k, a, b, l]) => {
                 const on = tab === k;
@@ -134,7 +138,7 @@ export default function App() {
                 );
               })}
             </View>
-            {Top ? <View style={[StyleSheet.absoluteFill, { backgroundColor: C.bg }]}><Top key={stack.length + top.k} {...top} /></View> : null}
+            {Top ? <View style={[StyleSheet.absoluteFill, { backgroundColor: C.bg }]}><Slide key={stack.length + top.k}><Top {...top} /></Slide></View> : null}
             {msg ? <View pointerEvents="none" style={{ position: 'absolute', bottom: 110, left: 24, right: 24, alignItems: 'center' }}><View style={{ backgroundColor: '#1E2A27F2', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 16 }}><Text style={{ color: '#fff', fontWeight: '700' }}>{msg}</Text></View></View> : null}
           </>
         )}

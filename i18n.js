@@ -2,6 +2,7 @@ export const LANGS = [['uz', 'Özbekça'], ['ru', 'Русский'], ['en', 'Eng
 export const GEN = ['Badiiy adabiyot', 'Şaxsiy rivojlaniş', 'Pul va iqtisod', 'Psixologiya', 'Siyosat', 'Bolalarbop', 'Tarix', 'Ilm-fan'];
 
 const en = {
+  compT: "Complete your profile", compS: "A few steps left", pInfo: "Personal info", acc: "My account", myB: "My books", sett: "Settings", bLang: "Book language", disp: "Appearance", help: "Help", chat: "Live chat", saved: "Saved", save: "Save", interests: "Interests", jump: "Go to page", page: "Page", allL: "All", pdfNight: "Night mode",
   tHome: "Home", tLib: "Library", tSearch: "Search", tStats: "Stats", tMe: "Profile",
   cont: "Continue reading", newB: "New arrivals", topB: "Top rated", todayGoal: "Today's goal", minShort: "min", daysShort: "days",
   reading: "Reading", favs: "Favorites", doneL: "Finished",
@@ -32,6 +33,7 @@ const en = {
 };
 
 const uz = {
+  compT: "Profilni töldiring", compS: "Bir neça qadam qoldi", pInfo: "Şaxsiy maʼlumotlar", acc: "Şaxsiy hisob", myB: "Mening kitoblarim", sett: "Sozlamalar", bLang: "Kitob tili", disp: "Köriniş", help: "Yordam", chat: "Jonli suhbat", saved: "Saqlandi", save: "Saqlaş", interests: "Qiziqişlar", jump: "Sahifaga ötiş", page: "Sahifa", allL: "Hammasi", pdfNight: "Tungi rejim",
   tHome: "Asosiy", tLib: "Kutubxonam", tSearch: "Qidiruv", tStats: "Statistika", tMe: "Sahifam",
   cont: "Davom ettiriş", newB: "Yangi qöşilganlar", topB: "Eng yuqori baholilar", todayGoal: "Bugungi maqsad", minShort: "daq", daysShort: "kun",
   reading: "Öqiyotganlar", favs: "Sevimlilar", doneL: "Öqilganlar",
@@ -62,6 +64,7 @@ const uz = {
 };
 
 const ru = {
+  compT: "Заполните профиль", compS: "Осталось несколько шагов", pInfo: "Личные данные", acc: "Мой аккаунт", myB: "Мои книги", sett: "Настройки", bLang: "Язык книг", disp: "Оформление", help: "Помощь", chat: "Онлайн-чат", saved: "Сохранено", save: "Сохранить", interests: "Интересы", jump: "Перейти к странице", page: "Страница", allL: "Все", pdfNight: "Ночной режим",
   tHome: "Главная", tLib: "Библиотека", tSearch: "Поиск", tStats: "Статистика", tMe: "Профиль",
   cont: "Продолжить чтение", newB: "Новые поступления", topB: "Лучшие по оценкам", todayGoal: "Цель на сегодня", minShort: "мин", daysShort: "дн.",
   reading: "Читаю", favs: "Избранное", doneL: "Прочитано",
@@ -89,6 +92,7 @@ const ru = {
 };
 
 const ar = {
+  compT: "أكمل ملفك الشخصي", compS: "بقيت خطوات قليلة", pInfo: "المعلومات الشخصية", acc: "حسابي", myB: "كتبي", sett: "الإعدادات", bLang: "لغة الكتب", disp: "المظهر", help: "المساعدة", chat: "الدردشة المباشرة", saved: "تم الحفظ", save: "حفظ", interests: "الاهتمامات", jump: "اذهب إلى صفحة", page: "صفحة", allL: "الكل", pdfNight: "الوضع الليلي",
   tHome: "الرئيسية", tLib: "مكتبتي", tSearch: "بحث", tStats: "إحصائيات", tMe: "حسابي",
   cont: "تابع القراءة", newB: "وصل حديثًا", topB: "الأعلى تقييمًا", todayGoal: "هدف اليوم", minShort: "د", daysShort: "يوم",
   reading: "أقرؤها", favs: "المفضلة", doneL: "المنتهية",

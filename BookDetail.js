@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons as I } from '@expo/vector-icons';
-import { useApp, TOP, G, gi, sh } from './theme';
+import { useApp, TOP, G, gi, sh, useKeyboard } from './theme';
 import { GEN } from './i18n';
 import { Cover, Stars, Btn } from './components';
 import { getChapters, getReviews } from './api';
 
 export default function BookDetail({ id }) {
-  const { C, t, s, up, go, back, books, stats, submitReview, toast } = useApp();
+  const { C, t, s, up, go, back, allBooks: books, stats, submitReview, toast } = useApp();
   const b = books.find((x) => x.id === id);
   const [chs, setChs] = useState(null);
   const [revs, setRevs] = useState(null);
   const [rt, setRt] = useState(s.rate[id] || 0);
   const [tx, setTx] = useState('');
   const [busy, setBusy] = useState(false);
+  const kb = useKeyboard();
+  const sv = useRef(null);
+  const fy = useRef(0);
 
   const loadRevs = () => getReviews(id).then(setRevs).catch(() => setRevs([]));
   useEffect(() => {
@@ -51,7 +54,7 @@ export default function BookDetail({ id }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView ref={sv} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: kb }} showsVerticalScrollIndicator={false}>
         <LinearGradient colors={G[gi(b.title)]} style={{ paddingTop: TOP, paddingBottom: 34, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14 }}>
             <TouchableOpacity onPress={back} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#ffffff30', alignItems: 'center', justifyContent: 'center' }}>
@@ -94,10 +97,10 @@ export default function BookDetail({ id }) {
         {b.description ? <Text style={{ color: C.text, fontSize: 15, lineHeight: 24, paddingHorizontal: 20, marginTop: 16 }}>{b.description}</Text> : null}
 
         <Text style={{ fontSize: 20, fontWeight: '800', color: C.text, paddingHorizontal: 20, marginTop: 28 }}>{t.reviews}</Text>
-        <View style={{ backgroundColor: C.card, borderRadius: 24, padding: 18, marginHorizontal: 20, marginTop: 12 }}>
+        <View onLayout={(e) => { fy.current = e.nativeEvent.layout.y; }} style={{ backgroundColor: C.card, borderRadius: 24, padding: 18, marginHorizontal: 20, marginTop: 12 }}>
           <Text style={{ fontWeight: '800', color: C.text, marginBottom: 10 }}>{t.writeRev}</Text>
           <Stars v={rt} size={30} onPress={setRt} />
-          <TextInput value={tx} onChangeText={setTx} placeholder={t.revPh} placeholderTextColor={C.sub} multiline style={{ minHeight: 70, marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: C.bg, color: C.text, textAlignVertical: 'top' }} />
+          <TextInput onFocus={() => setTimeout(() => sv.current && sv.current.scrollTo({ y: fy.current - 30, animated: true }), 300)} value={tx} onChangeText={setTx} placeholder={t.revPh} placeholderTextColor={C.sub} multiline style={{ minHeight: 70, marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: C.bg, color: C.text, textAlignVertical: 'top' }} />
           <Btn label={t.send} onPress={send} busy={busy} disabled={!rt} style={{ marginTop: 12 }} />
         </View>
 

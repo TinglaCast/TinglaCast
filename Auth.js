@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, ScrollView, TouchableOpacity, Image } from 'react-native';
-import { useApp } from './theme';
+import { useApp, useKeyboard } from './theme';
 import { Btn, Top } from './components';
 import * as api from './api';
 
 export default function Auth() {
   const { C, t, up, back } = useApp();
+  const kb = useKeyboard();
   const [mode, setMode] = useState('in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -37,7 +38,7 @@ export default function Auth() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Top title="" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, paddingBottom: 24 + kb }}>
         <View style={{ alignItems: 'center', marginBottom: 24 }}>
           <Image source={require('./icon.png')} style={{ width: 84, height: 84, borderRadius: 22 }} />
           <Text style={{ fontSize: 28, fontWeight: '800', color: C.text, marginTop: 16 }}>{mode === 'in' ? t.login : t.signup}</Text>

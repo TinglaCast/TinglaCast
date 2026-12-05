@@ -37,3 +37,4 @@ create or replace view book_stats as
   select book_id, round(avg(rating)::numeric, 1) as avg, count(*) as cnt
   from reviews group by book_id;
 grant select on book_stats to anon, authenticated;
+alter table books add column if not exists language text default 'uz';
